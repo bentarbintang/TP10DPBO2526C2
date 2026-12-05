@@ -1,0 +1,33 @@
+<section class="panel form-panel">
+    <h2>{{form_title}}</h2>
+    <form action="{{form_action}}" method="post">
+        {{id_field}}
+        <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+        <div class="form-grid">
+            <div class="field">
+                <label for="member_id">Anggota</label>
+                <select id="member_id" name="member_id" required>{{member_options}}</select>
+            </div>
+            <div class="field">
+                <label for="book_id">Buku</label>
+                <select id="book_id" name="book_id" required>{{book_options}}</select>
+            </div>
+            <div class="field">
+                <label for="loan_date">Tanggal pinjam</label>
+                <input id="loan_date" name="loan_date" type="date" value="{{loan_date}}" required>
+            </div>
+            <div class="field">
+                <label for="due_date">Batas pengembalian</label>
+                <input id="due_date" name="due_date" type="date" value="{{due_date}}" required>
+            </div>
+            <div class="field">
+                <label for="status">Status</label>
+                <select id="status" name="status" required>
+                    <option value="borrowed"{{borrowed_selected}}>Dipinjam</option>
+                    <option value="returned"{{returned_selected}}>Dikembalikan</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Simpan peminjaman</button><a class="cancel-link" href="index.php?entity=loans">Batal</a></div>
+    </form>
+</section>

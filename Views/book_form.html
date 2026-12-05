@@ -1,0 +1,34 @@
+<section class="panel form-panel">
+    <h2>{{form_title}}</h2>
+    <form action="{{form_action}}" method="post">
+        {{id_field}}
+        <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+        <div class="form-grid">
+            <div class="field field-full">
+                <label for="title">Judul buku</label>
+                <input id="title" name="title" maxlength="180" value="{{title}}" required>
+            </div>
+            <div class="field">
+                <label for="author">Penulis</label>
+                <input id="author" name="author" maxlength="120" value="{{author}}" required>
+            </div>
+            <div class="field">
+                <label for="category_id">Kategori</label>
+                <select id="category_id" name="category_id" required>{{category_options}}</select>
+            </div>
+            <div class="field">
+                <label for="isbn">ISBN</label>
+                <input id="isbn" name="isbn" maxlength="30" value="{{isbn}}" required>
+            </div>
+            <div class="field">
+                <label for="published_year">Tahun terbit</label>
+                <input id="published_year" name="published_year" type="number" min="1" max="{{current_year}}" value="{{published_year}}" required>
+            </div>
+            <div class="field">
+                <label for="copies">Jumlah eksemplar</label>
+                <input id="copies" name="copies" type="number" min="1" value="{{copies}}" required>
+            </div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Simpan buku</button><a class="cancel-link" href="index.php?entity=books">Batal</a></div>
+    </form>
+</section>
