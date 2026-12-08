@@ -273,6 +273,8 @@ flowchart TD
 
 ## 5. Dokumentasi
 
+Dropdown kategori ditabel koleksi buku sebenarnya ada tapi tidak muncul di hasil recordnya, sama juga dengan dropdown buku dan anggota di tabel peminjaman
+
 ### Tabel Koleksi buku
 #### Tambah koleksi buku 
 
@@ -285,5 +287,44 @@ https://github.com/user-attachments/assets/d8da94ab-05aa-4cf8-bea6-e1e43797d801
 #### Hapus koleksi buku 
 
 https://github.com/user-attachments/assets/eb26fefc-a096-440f-819f-20a5a31592d5
+
+### Tabel Kategori
+#### Tambah kategori
+
+https://github.com/user-attachments/assets/ad7f13ad-8a1d-4372-83f0-efca90788a2b
+
+#### Ubah kategori
+
+https://github.com/user-attachments/assets/d791542d-1e60-40c2-b116-ce1dba6b3e5f
+
+#### Hapus kategori
+
+https://github.com/user-attachments/assets/906f8431-bd7d-4898-8a6d-4d40d01ac111
+
+### Tabel anggota
+#### Tambah anggota
+
+https://github.com/user-attachments/assets/0538582a-82c0-44b5-9190-0aa698ca0398
+
+#### Ubah anggota
+
+https://github.com/user-attachments/assets/7b291a83-4d0e-43b3-b274-4be37d534a9c
+
+#### Hapus anggota
+
+https://github.com/user-attachments/assets/836fdb57-a55d-4e73-a2b8-864de0855995
+
+### Tabel peminjaman
+#### Tambah peminjaman
+
+https://github.com/user-attachments/assets/bf69b7e3-0107-4052-b5ac-f006186da2b3
+
+#### Ubah Peminjaman
+
+https://github.com/user-attachments/assets/db9f2c88-a9e2-4517-ae7c-5abcd239a92e
+
+#### Hapus Peminjaman
+
+https://github.com/user-attachments/assets/b42cff95-439d-41bf-8d1f-430434046b73
 
 ---
