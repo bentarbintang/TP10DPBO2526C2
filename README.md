@@ -1,39 +1,221 @@
-# Aksara Library
+# Aksara Library — TP10 DPBO (MVVM PHP Native)
 
-Aplikasi pengelolaan perpustakaan menggunakan PHP Native dengan pola Model-View-ViewModel (MVVM). Antarmuka menggunakan template HTML murni; ViewModel mengambil data, mengisi placeholder, dan melakukan escaping sebelum template ditampilkan.
+> Saya Bentar Bintang Umeir dengan NIM 2509865 mengerjakan TP10 dalam mata kuliah DPBO untuk keberkahanNya maka saya tidak melakukan kecurangan seperti yang telah dispesifikasikan. Aamiin
 
-## Fitur
+---
 
-- CRUD kategori, anggota, buku, dan peminjaman.
-- Relasi buku-kategori serta peminjaman-anggota dan peminjaman-buku.
-- Validasi input, prepared statement PDO, escaping HTML, dan perlindungan CSRF untuk perubahan data.
-- Penghapusan kategori, anggota, atau buku yang masih dipakai data lain ditolak oleh foreign key.
+## 1. Deskripsi Singkat
 
-## Persyaratan
+**Aksara Library** adalah aplikasi web pengelolaan perpustakaan yang dibangun dengan **PHP Native** dan arsitektur **Model-View-ViewModel (MVVM)**. Aplikasi ini menyediakan operasi **CRUD** (Create, Read, Update, Delete) untuk empat entitas: **kategori**, **buku**, **anggota**, dan **peminjaman**.
 
-- PHP 8.0+ dengan ekstensi PDO MySQL dan mbstring.
-- MySQL/MariaDB (misalnya melalui XAMPP).
+Ciri utama sesuai spesifikasi modul:
 
-## Menjalankan aplikasi
+- **View berupa HTML murni** (`Views/*.html`) tanpa satu pun tag `<?php ... ?>`.
+- **Data binding** memakai placeholder `{{...}}` yang diisi oleh ViewModel lewat `file_get_contents()` dan `str_replace()`.
+- **Sanitasi** semua data dengan `htmlspecialchars()` sebelum masuk ke template.
+- Akses basis data memakai **PDO prepared statement**.
 
-1. Salin folder proyek ke `C:\xampp\htdocs\Dpbo\TP10DPBO2526C2`.
-2. Jalankan Apache dan MySQL dari XAMPP.
-3. Buka phpMyAdmin, lalu impor `database/library.sql`. Skrip membuat basis data `aksara_library` beserta data contoh.
-4. Sesuaikan koneksi pada `config/database.php` melalui environment variable `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD` jika konfigurasi MySQL berbeda. Nilai bawaan memakai `localhost`, `aksara_library`, `root`, dan password kosong.
-5. Buka `http://localhost/Dpbo/TP10DPBO2526C2/`.
+Tema: perpustakaan (berbeda dari contoh modul, yaitu Rental Kendaraan).
 
-## Struktur MVVM
+---
 
-- `Models/`: operasi data PDO untuk setiap tabel.
-- `ViewModels/`: aturan input, mengambil data Model, dan mengikat hasilnya ke HTML.
-- `Views/`: layout dan formulir/daftar HTML murni tanpa kode PHP.
-- `config/`: koneksi basis data.
-- `database/library.sql`: definisi tabel, relasi, dan data contoh.
-- `dokumentasi/`: panduan ringkas untuk menyiapkan bukti demonstrasi.
+## 2. Kesesuaian dengan Spesifikasi Tugas
 
-## Skema
+| Ketentuan | Pemenuhan |
+|---|---|
+| Minimal 4 tabel | 4 tabel: `categories`, `members`, `books`, `loans` |
+| Tiap tabel minimal 2 kolom | Semua tabel punya ≥ 3 kolom |
+| Minimal 2 relasi PK–FK | 3 relasi: `books→categories`, `loans→members`, `loans→books` |
+| CRUD untuk semua tabel | Tersedia pada keempat entitas (list, add, edit/update, delete) |
+| Struktur MVVM | `config/`, `Models/`, `ViewModels/`, `Views/`, `index.php` |
+| View HTML murni + `{{...}}` | `Views/*.html`, di-bind via `file_get_contents()` + `str_replace()` |
+| Sanitasi `htmlspecialchars()` | `BaseViewModel::escape()` |
+| Struktur repo | `project/`, `dokumentasi/`, `README.md` |
 
-| Tabel | Kolom utama | Relasi |
+---
+
+## 3. Desain Program
+
+### 3.1 Arsitektur MVVM
+
+```mermaid
+flowchart LR
+    U[Pengguna / Browser] -->|request ?entity=&action=| R[index.php<br/>Router]
+    R --> VM[ViewModel]
+    VM -->|query / simpan data| M[Model]
+    M -->|PDO| DB[(MySQL<br/>aksara_library)]
+    M -->|data| VM
+    VM -->|file_get_contents + str_replace<br/>+ htmlspecialchars| V[Views/*.html<br/>template murni]
+    V -->|HTML hasil render| U
+```
+
+| Lapisan | Folder | Tanggung jawab |
+|---|---|---|
+| **Model** | `Models/` | Query SQL dan CRUD langsung ke database (PDO). Tidak mengenal tampilan. |
+| **ViewModel** | `ViewModels/` | Mengambil data dari Model, validasi input, memformat dan meng-escape data, lalu mengikatnya ke placeholder template. |
+| **View** | `Views/` | Template HTML murni berisi struktur tampilan dan placeholder `{{...}}`, tanpa logika PHP. |
+| **Config** | `config/` | Koneksi database PDO. |
+| **Router** | `index.php` | Entry point: membaca `entity` dan `action`, memilih ViewModel, memproses CSRF dan redirect. |
+
+### 3.2 Struktur Folder
+
+```
+TP10DPBO2526C2/
+├── project/
+│   ├── config/
+│   │   └── database.php
+│   ├── database/
+│   │   └── library.sql
+│   ├── Models/
+│   │   ├── CategoryModel.php
+│   │   ├── MemberModel.php
+│   │   ├── BookModel.php
+│   │   └── LoanModel.php
+│   ├── ViewModels/
+│   │   ├── BaseViewModel.php
+│   │   ├── CategoryViewModel.php
+│   │   ├── MemberViewModel.php
+│   │   ├── BookViewModel.php
+│   │   └── LoanViewModel.php
+│   ├── Views/
+│   │   ├── layout.html
+│   │   ├── category_list.html   / category_form.html
+│   │   ├── member_list.html     / member_form.html
+│   │   ├── book_list.html       / book_form.html
+│   │   └── loan_list.html       / loan_form.html
+│   └── index.php
+├── dokumentasi/
+└── README.md
+```
+
+### 3.3 Desain Basis Data
+
+Nama database: `aksara_library` (engine InnoDB, charset `utf8mb4`).
+
+```mermaid
+erDiagram
+    categories ||--o{ books : "memiliki"
+    members    ||--o{ loans : "melakukan"
+    books      ||--o{ loans : "dipinjam"
+
+    categories {
+        INT id PK
+        VARCHAR name
+        VARCHAR description
+    }
+    members {
+        INT id PK
+        VARCHAR full_name
+        VARCHAR email UK
+        VARCHAR phone
+    }
+    books {
+        INT id PK
+        INT category_id FK
+        VARCHAR title
+        VARCHAR author
+        VARCHAR isbn UK
+        SMALLINT published_year
+        INT copies
+    }
+    loans {
+        INT id PK
+        INT member_id FK
+        INT book_id FK
+        DATE loan_date
+        DATE due_date
+        ENUM status
+    }
+```
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `categories` | `id`, `name`, `description` | Kategori buku. |
+| `members` | `id`, `full_name`, `email` (unik), `phone` | Anggota perpustakaan. |
+| `books` | `id`, `category_id`, `title`, `author`, `isbn` (unik), `published_year`, `copies` | Koleksi buku. |
+| `loans` | `id`, `member_id`, `book_id`, `loan_date`, `due_date`, `status` (`borrowed`/`returned`) | Transaksi peminjaman. |
+
+**Relasi (Foreign Key):**
+
+| Relasi | Aturan |
+|---|---|
+| `books.category_id` → `categories.id` | `ON UPDATE CASCADE`, `ON DELETE RESTRICT` |
+| `loans.member_id` → `members.id` | `ON UPDATE CASCADE`, `ON DELETE RESTRICT` |
+| `loans.book_id` → `books.id` | `ON UPDATE CASCADE`, `ON DELETE RESTRICT` |
+
+Karena memakai `ON DELETE RESTRICT`, kategori, anggota, atau buku yang masih dipakai data lain **tidak dapat dihapus**. Aplikasi menampilkan pesan yang aman kepada pengguna.
+
+### 3.4 Desain Data Binding
+
+Template hanya berisi placeholder. Contoh `Views/book_list.html`:
+
+```html
+<tbody>{{book_rows}}</tbody>
+```
+
+ViewModel menyiapkan data lalu mengikatnya:
+
+```php
+$content = str_replace(array_keys($bindings), array_values($bindings), $viewContent);
+```
+
+Daftar placeholder penting:
+
+| Placeholder | Dipakai di | Fungsi |
+|---|---|---|
+| `{{page_title}}`, `{{content}}`, `{{flash_message}}` | `layout.html` | Judul halaman, isi halaman, dan pesan sementara |
+| `{{*_rows}}` | `*_list.html` | Baris tabel daftar data |
+| `{{form_title}}`, `{{form_action}}`, `{{id_field}}`, `{{csrf_token}}` | `*_form.html` | Judul, tujuan, ID tersembunyi, dan token CSRF form |
+| `{{category_options}}`, `{{member_options}}`, `{{book_options}}` | form buku dan peminjaman | Pilihan dropdown dari tabel terkait (relasi FK) |
+| `{{title}}`, `{{author}}`, `{{isbn}}`, dst. | form | Nilai awal field (kosong saat tambah, terisi saat ubah) |
+
+### 3.5 Fitur Keamanan dan Validasi
+
+- **PDO prepared statement** (`ATTR_EMULATE_PREPARES => false`) mencegah SQL Injection.
+- **`htmlspecialchars()`** pada `BaseViewModel::escape()` mencegah XSS.
+- **Token CSRF** per sesi untuk semua aksi `save`, `update`, dan `delete`.
+- **Aksi perubahan data hanya lewat POST**.
+- **Validasi input** di ViewModel: wajib isi, panjang maksimal, angka positif, format email, format tanggal, dan nilai status.
+- **Pesan flash** (session) setelah redirect agar form tidak terkirim ulang (pola Post/Redirect/Get).
+
+---
+
+## 4. Penjelasan Alur Program
+
+### 4.1 Alur Umum Request
+
+```mermaid
+sequenceDiagram
+    actor User as Pengguna
+    participant R as index.php (Router)
+    participant VM as ViewModel
+    participant M as Model
+    participant DB as MySQL
+    participant V as Views/*.html
+
+    User->>R: GET index.php?entity=books&action=list
+    R->>R: session_start() dan buat token CSRF
+    R->>VM: pilih BookViewModel, panggil renderList()
+    VM->>M: getAll()
+    M->>DB: SELECT ... JOIN categories
+    DB-->>M: baris data
+    M-->>VM: array data
+    VM->>VM: escape data dan susun baris tabel
+    VM->>V: file_get_contents(book_list.html + layout.html)
+    VM->>VM: str_replace placeholder {{...}}
+    VM-->>R: string HTML
+    R-->>User: tampilkan halaman
+```
+
+### 4.2 Langkah Rinci `index.php`
+
+1. **Mulai sesi** dan buat token CSRF jika belum ada.
+2. **Muat** `config/database.php`, seluruh Model, dan seluruh ViewModel.
+3. **Daftarkan ViewModel** untuk tiap entitas: `books`, `categories`, `members`, `loans`.
+4. **Baca parameter URL**: `entity` (default `books`) dan `action` (default `list`). Entitas tidak dikenal menghasilkan **404**.
+5. **Percabangan aksi:**
+
+| `action` | Metode | Proses |
 |---|---|---|
 | `list` | GET | `renderList()` menampilkan tabel data |
 | `add` | GET | `renderForm(null)` menampilkan form kosong |
@@ -86,11 +268,11 @@ flowchart TD
 | Buku | `BookViewModel` | `BookModel` + `CategoryModel` | Dropdown kategori; daftar memakai `JOIN` ke kategori; tahun terbit tidak boleh melebihi tahun berjalan. |
 | Peminjaman | `LoanViewModel` | `LoanModel` + `BookModel` + `MemberModel` | Dropdown anggota dan buku; validasi tanggal (batas kembali tidak sebelum tanggal pinjam); status `borrowed`/`returned`. |
 
----
 
+---
 
 ## 5. Dokumentasi
 
+Bukti pengerjaan (screenrecord) tersimpan di folder [`dokumentasi/`](dokumentasi/).
 
 ---
-
