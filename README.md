@@ -1,3 +1,8 @@
+# Janji 
+
+Saya Bentar Bintang Umeir dengan NIM 2509865 mengerjakan UAS dalam mata kuliah DPBO untuk 
+keberkahanNya maka saya tidak melakukan kecurangan seperti yang telah dispesifikasikan. Aamiin
+
 # Aksara Library
 
 Aplikasi pengelolaan perpustakaan menggunakan PHP Native dengan pola Model-View-ViewModel (MVVM). Antarmuka menggunakan template HTML murni; ViewModel mengambil data, mengisi placeholder, dan melakukan escaping sebelum template ditampilkan.
