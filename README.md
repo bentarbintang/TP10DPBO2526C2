@@ -273,6 +273,17 @@ flowchart TD
 
 ## 5. Dokumentasi
 
-Bukti pengerjaan (screenrecord) tersimpan di folder [`dokumentasi/`](dokumentasi/).
+### Tabel Koleksi buku
+#### Tambah koleksi buku 
+
+https://github.com/user-attachments/assets/6dceb39c-577f-425a-a582-27ba6af9c150
+
+#### Ubah koleksi buku
+
+https://github.com/user-attachments/assets/d8da94ab-05aa-4cf8-bea6-e1e43797d801
+
+#### Hapus koleksi buku 
+
+https://github.com/user-attachments/assets/eb26fefc-a096-440f-819f-20a5a31592d5
 
 ---
